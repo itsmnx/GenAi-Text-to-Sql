@@ -72,3 +72,7 @@ temp/
 *.old
 .ipynb_checkpoints/
 *.ipynb
+
+# Local backups and notes
+_backup_before_sql_fix_2026-12-13/
+run.txt

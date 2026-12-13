@@ -10,7 +10,7 @@ from datetime import timedelta
 load_dotenv()
 
 # Import blueprints
-from routes import auth_bp, query_bp, data_bp, page_bp
+from routes import auth_bp, query_bp, data_bp, page_bp, history_bp
 
 def create_app():
     """Application factory pattern"""
@@ -30,6 +30,7 @@ def create_app():
     app.register_blueprint(auth_bp)      # Auth routes: /api/register, /api/login, /api/protected
     app.register_blueprint(query_bp)     # Query routes: /api/query, /api/explain, /api/optimize
     app.register_blueprint(data_bp)      # Data routes: /api/data/preview, /api/data/schema
+    app.register_blueprint(history_bp)   # History routes: /api/history (was never registered -> 404)
     
     # Error handlers
     @app.errorhandler(404)
@@ -48,6 +49,6 @@ app = create_app()
 if __name__ == '__main__':
     app.run(
         debug=os.getenv('DEBUG', 'True').lower() == 'true',
-        host=os.getenv('HOST', '0.0.0.0'),
+        host=os.getenv('HOST', '127.0.0.1'),
         port=int(os.getenv('PORT', 5000))
     )
