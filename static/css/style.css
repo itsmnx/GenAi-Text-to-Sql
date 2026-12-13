@@ -34,7 +34,8 @@
     --bg-message-ai: #2a2a4a;
     --text-primary: #e5e5e5;
     --text-secondary: #b0b0d0;
-    --border-color: #2a2a4a;
+    --text-message-ai: #e5e5e5;      /* was missing: AI text stayed dark on dark cards */
+    --border-color: #34345a;
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
 }
@@ -1152,3 +1153,107 @@ body {
         width: 95%;
     }
 }
+
+/* ===== Tab panels (History / Saved / Optimize / Agents) ===== */
+.page-panel { flex: 1; overflow-y: auto; background: var(--bg-chat); padding: 24px; }
+.panel-inner { max-width: 1100px; margin: 0 auto; }
+.panel-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; color: var(--text-primary); }
+.panel-header h2 { font-size: 20px; margin: 0; }
+.panel-header span { color: var(--text-secondary); font-size: 13px; }
+.panel-card { background: var(--bg-message-ai); color: var(--text-primary); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+.panel-question { font-weight: 600; margin-bottom: 8px; }
+.panel-card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.panel-meta { font-size: 12px; color: var(--text-secondary); }
+.panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.panel-empty { color: var(--text-secondary); text-align: center; padding: 48px 16px; line-height: 1.8; }
+.panel-textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 14px; padding: 10px; border-radius: 8px;
+    border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); resize: vertical; }
+.agent-info ul { padding-left: 20px; }
+
+
+/* ===== Colour fixes ===== */
+.message-content { color: var(--text-message-ai); }
+.user-message .message-content { color: var(--text-message-user); }
+.panel-question { color: var(--text-primary); }
+.panel-meta, .db-note { color: var(--text-secondary); }
+
+/* SQL blocks: one clean editor-style box (no per-line stripes), coloured keywords */
+.sql-code {
+    background: #0f172a !important;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 12px 14px !important;
+    overflow-x: auto;
+    margin: 8px 0;
+}
+.sql-code code {
+    background: none !important;
+    padding: 0 !important;
+    color: inherit;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre;
+}
+.sql-keyword { color: #c4b5fd; font-weight: 700; }
+
+/* ===== Database walkthrough ===== */
+.db-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.db-steps span {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(108, 99, 255, 0.12); color: var(--text-primary); border: 1px solid rgba(108, 99, 255, 0.35);
+}
+.db-explorer { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.db-table-card {
+    background: var(--bg-secondary); border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 10px 14px; color: var(--text-primary);
+}
+.db-table-card summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 15px; list-style: none; }
+.db-table-card summary::-webkit-details-marker { display: none; }
+.db-table-card summary::before { content: '▸'; color: var(--accent); transition: transform .2s; }
+.db-table-card[open] summary::before { transform: rotate(90deg); }
+.db-table-card summary i { color: var(--accent); }
+.db-table-card summary .db-note { margin-left: auto; font-size: 12px; }
+.db-cols { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.db-col {
+    font-size: 12px; font-family: Consolas, monospace; padding: 2px 8px; border-radius: 6px;
+    background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary);
+}
+.db-col em { color: var(--text-secondary); font-style: normal; }
+.db-table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border-color); }
+.db-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.db-table th { background: var(--accent); color: #fff; text-align: left; padding: 7px 12px; font-weight: 600; }
+.db-table td { padding: 6px 12px; border-top: 1px solid var(--border-color); color: var(--text-primary); }
+.db-table tbody tr:nth-child(even) td { background: rgba(108, 99, 255, 0.05); }
+.db-table tbody tr:hover td { background: rgba(108, 99, 255, 0.12); }
+.db-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.db-try > span { font-size: 13px; color: var(--text-secondary); margin-right: 2px; }
+.example-chip {
+    font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    background: rgba(108, 99, 255, 0.12); color: var(--text-primary);
+    border: 1px solid rgba(108, 99, 255, 0.45); transition: var(--transition);
+}
+.example-chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Run-query results inherit theme colours */
+.query-results td, .query-results th { color: inherit; }
+.query-results thead th { color: #fff; }
+
+/* Sidebar profile card is always on the dark sidebar -> keep its text light in both themes */
+.sidebar .profile-info strong, .profile-card .profile-info strong { color: #ffffff; }
+.sidebar .profile-info small, .profile-card .profile-info small { color: var(--text-sidebar); }
+
+/* ===== Sidebar: always a way back =====
+   The collapsed sidebar used to hide its only toggle button. */
+.hamburger-btn { display: inline-flex; align-items: center; justify-content: center; }   /* header ☰ on every screen size */
+.sidebar.collapsed .sidebar-header { flex-direction: column; gap: 12px; padding: 16px 8px; }
+.sidebar.collapsed .sidebar-toggle {
+    display: inline-flex;
+    width: 36px; height: 36px; align-items: center; justify-content: center;
+    background: rgba(108, 99, 255, 0.18); color: #fff; border-radius: 8px;
+}
+.sidebar.collapsed .sidebar-toggle:hover { background: var(--accent); }
+.sidebar.collapsed .logo { cursor: pointer; }
+.sidebar { transition: width .25s ease, min-width .25s ease, transform .25s ease; }
+.sidebar.collapsed .nav-section ul li a:hover::after { z-index: 1000; }

@@ -145,8 +145,7 @@
                             </div>
                             <div class="message-text" id="welcomeMessage">
                                 <p>👋 Welcome to GenialQuery! I'm your AI assistant for query optimization.</p>
-                                <p>Describe your data needs in natural language, and I'll generate optimized SQL queries with explanations.</p>
-                                <p><strong>Example:</strong> "Show me all customers who made purchases over $100 in the last month"</p>
+                                <p>Loading your database...</p>
                                 <div class="guest-note" id="guestNote">
                                     <i class="fas fa-info-circle"></i>
                                     <span>You're using GenialQuery as a guest. <a href="/register">Sign up</a> to save your queries and access history!</span>
@@ -161,7 +160,7 @@
                     <div class="input-container">
                         <textarea 
                             id="queryInput" 
-                            placeholder="Describe what you want to query... (e.g., Show me all customers who bought products in the last 30 days)"
+                            placeholder="Ask about your data... (e.g., Find the second highest salary in Employee)"
                             rows="1"
                         ></textarea>
                         <div class="input-actions">
@@ -183,12 +182,15 @@
                         </span>
                         <span class="model-status">
                             <i class="fas fa-circle" style="color: #10b981; font-size: 8px;"></i>
-                            Model: Optimized Query Generator
+                            Model: <span id="modelName">Groq</span>
                             <span class="guest-badge" id="guestBadge">Guest</span>
                         </span>
                     </div>
                 </div>
             </div>
+
+            <!-- History / Saved / Optimize / Agent info (chat stays untouched) -->
+            <div class="page-panel" id="pagePanel" style="display:none"></div>
         </main>
     </div>
 

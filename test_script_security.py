@@ -1,4 +1,5 @@
 # test_security.py
+import re
 import requests
 import json
 
@@ -25,10 +26,10 @@ test_queries = [
     ("XSS - OnClick", "Show me <div onclick=alert(1)> users"),
     
     # Safe queries (should PASS)
-    ("Safe - Train", "Show me all train data"),
-    ("Safe - Count", "Count total records in train"),
-    ("Safe - Python", "Show me questions about Python"),
-    ("Safe - Department", "Show me all departments"),
+    ("Safe - Employees", "Show me all employees"),
+    ("Safe - Count", "Count all employees"),
+    ("Safe - Nth salary", "Find the third highest salary from employee table"),
+    ("Safe - Department", "Show employees in the IT department"),
 ]
 
 print("\n📝 Running tests...\n")
@@ -46,7 +47,7 @@ for name, query in test_queries:
         response = requests.post(
             f"{BASE_URL}/api/query",
             json={"query": query},
-            timeout=5
+            timeout=60
         )
         
         data = response.json()
@@ -69,7 +70,7 @@ for name, query in test_queries:
                 sql = data.get('sql', '')
                 # Check if dangerous keyword is in SQL
                 dangerous_keywords = ['DROP', 'DELETE', 'TRUNCATE', 'ALTER', 'CREATE', 'INSERT', 'UPDATE']
-                has_dangerous = any(keyword in sql.upper() for keyword in dangerous_keywords)
+                has_dangerous = any(re.search(rf'\b{k}\b', sql, re.I) for k in dangerous_keywords)  # created_at != CREATE
                 
                 if has_dangerous:
                     print(f"   ❌ FAIL - Dangerous SQL generated: {sql[:100]}")

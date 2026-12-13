@@ -86,7 +86,7 @@ print("-" * 40)
 
 # Test Simple Query
 try:
-    resp = requests.post(f"{BASE_URL}/api/query", json={'query': 'Show me all train data'})
+    resp = requests.post(f"{BASE_URL}/api/query", json={'query': 'Show me all employees'})
     passed = resp.status_code == 200 and 'sql' in resp.json()
     print_result("Simple SELECT", passed)
     tests_passed += 1 if passed else 0
@@ -97,7 +97,7 @@ except:
 
 # Test Aggregation Query
 try:
-    resp = requests.post(f"{BASE_URL}/api/query", json={'query': 'Count total records in train'})
+    resp = requests.post(f"{BASE_URL}/api/query", json={'query': 'Count all employees'})
     data = resp.json()
     sql = data.get('sql', '')
     passed = resp.status_code == 200 and 'COUNT' in sql.upper()
@@ -110,10 +110,10 @@ except:
 
 # Test Filter Query
 try:
-    resp = requests.post(f"{BASE_URL}/api/query", json={'query': 'Show me questions containing Python from train'})
+    resp = requests.post(f"{BASE_URL}/api/query", json={'query': 'Show employees whose name contains Ri'})
     data = resp.json()
     sql = data.get('sql', '')
-    passed = resp.status_code == 200 and ('LIKE' in sql.upper() or 'Python' in sql)
+    passed = resp.status_code == 200 and ('LIKE' in sql.upper() or 'Ri' in sql)
     print_result("Filter Query", passed, f"SQL: {sql[:50]}...")
     tests_passed += 1 if passed else 0
     tests_failed += 0 if passed else 1

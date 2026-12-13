@@ -18,7 +18,7 @@ class TextToSQLEngine:
         try:
             self.ml_agent.train()
         except:
-            print("⚠️ ML agent not trained, using rule-based fallback")
+            print(" ML agent not trained, using rule-based fallback")
     
     def generate_sql(self, user_query):
         """

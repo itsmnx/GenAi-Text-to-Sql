@@ -9,45 +9,47 @@ class OptimizerAgent:
     
     def optimize(self, sql_query):
         """
-        Optimize the SQL query
+        Optimize the SQL query using the REAL schema.
+        Only safe, meaning-preserving rewrites: the caller re-verifies the result.
         """
         if not sql_query:
             return sql_query
-        
-        optimized = sql_query
-        
-        # Rule 1: Replace SELECT * with specific columns
-        if 'select *' in optimized.lower():
-            optimized = self._expand_select_star(optimized)
-        
-        # Rule 2: Add indexes hints or optimization
-        if 'join' in optimized.lower():
+
+        optimized = sql_query.strip().rstrip(';')
+
+        # Rule 1: expand a top-level "SELECT * FROM <table>" into real column names
+        optimized = self._expand_select_star(optimized)
+
+        # Rule 2: joins (placeholder for future rules)
+        if re.search(r'\bJOIN\b', optimized, re.I):
             optimized = self._optimize_joins(optimized)
-        
-        # Rule 3: Add LIMIT if not present and seems appropriate
-        if 'limit' not in optimized.lower() and 'insert' not in optimized.lower() and 'update' not in optimized.lower():
-            optimized += " LIMIT 100"
-        
-        # Rule 4: Optimize WHERE clauses
+
+        # Rule 3: cap plain row listings; never touch aggregates / GROUP BY / existing LIMIT
+        is_aggregate = re.search(r'\b(COUNT|SUM|AVG|MIN|MAX)\s*\(|\bGROUP\s+BY\b', optimized, re.I)
+        if (re.match(r'\s*(SELECT|WITH)\b', optimized, re.I)
+                and not re.search(r'\bLIMIT\b', optimized, re.I) and not is_aggregate):
+            optimized += ' LIMIT 100'
+
+        # Rule 4: WHERE clauses (placeholder)
         optimized = self._optimize_where(optimized)
-        
         return optimized
-    
+
     def _expand_select_star(self, sql):
-        """Expand SELECT * to specific columns"""
-        # This is a simplified version - in production, you'd query the schema
-        sql_lower = sql.lower()
-        
-        if 'from customers' in sql_lower:
-            return sql.replace('*', 'id, name, email, city, country, created_at')
-        elif 'from orders' in sql_lower:
-            return sql.replace('*', 'id, customer_id, order_date, total_amount, status')
-        elif 'from products' in sql_lower:
-            return sql.replace('*', 'id, name, category, price, stock_quantity')
-        else:
-            # Generic expansion
-            return sql.replace('*', '* /* Consider specifying columns for better performance */')
-    
+        """Replace only the leading 'SELECT *' (never COUNT(*)) using columns from the real DB."""
+        m = re.match(r'\s*SELECT\s+\*\s+FROM\s+"?(\w+)"?', sql, re.I)
+        if not m:
+            return sql
+        try:
+            from utils import db_schema
+            schema = db_schema.get_schema()
+        except Exception:
+            return sql
+        table = next((t for t in schema if t.lower() == m.group(1).lower()), None)
+        if not table:
+            return sql
+        cols = ', '.join(c['name'] for c in schema[table]['columns'])
+        return re.sub(r'^\s*SELECT\s+\*', f'SELECT {cols}', sql, count=1, flags=re.I)
+
     def _optimize_joins(self, sql):
         """Add join hints for optimization"""
         # In production, you'd add proper join optimization
